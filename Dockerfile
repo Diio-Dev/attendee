@@ -46,10 +46,12 @@ RUN apt-get update  \
     vim \
     libpq-dev
 
+RUN apt-get -y upgrade
+
 # Install Chrome dependencies
 RUN apt-get install -y xvfb xauth x11-xkb-utils xfonts-100dpi xfonts-75dpi xfonts-scalable xfonts-cyrillic x11-apps libvulkan1 fonts-liberation xdg-utils wget
 # Install a specific version of Chrome.
-RUN wget --progress=dot:giga --timeout=30 --tries=3 https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_157.0.8103.38-1_amd64.deb
+RUN wget --progress=dot:giga --timeout=30 --tries=3 https://build-assets.attendee.dev/google-chrome/pool/main/g/google-chrome-stable/google-chrome-stable_157.0.8103.38-1_amd64.deb
 RUN echo "a62b277dc03da2cff50cc04589deb66f6875be339c066d46adb49b49eedb629d  google-chrome-stable_157.0.8103.38-1_amd64.deb" | sha256sum -c -
 RUN apt-get install -y ./google-chrome-stable_157.0.8103.38-1_amd64.deb
 
@@ -61,7 +63,10 @@ RUN wget -q https://storage.googleapis.com/chrome-for-testing-public/157.0.8103.
     && chmod +x /usr/local/bin/chromedriver \
     && rm -rf chromedriver-linux64 chromedriver-linux64.zip
 
-RUN python3 -c 'import pathlib, re, sys; p = pathlib.Path("/usr/local/bin/chromedriver"); b = p.read_bytes(); m = re.search(rb"\{window\.cdc_[A-Za-z0-9_]+ = window\.Array;[^}]*\}", b); m or sys.exit("chromedriver automation marker block not found"); p.write_bytes(b[:m.start()] + b"{}".ljust(len(m.group(0))) + b[m.end():])'
+COPY bots/web_bot_adapter/patch_chromedriver.py /tmp/patch_chromedriver.py
+RUN python3 /tmp/patch_chromedriver.py /usr/local/bin/chromedriver \
+    && echo "bc66c6cf88e7625bdff06e0d7574fabe5792f682e0e484c653fa0da26c550bfe  /usr/local/bin/chromedriver" | sha256sum -c - \
+    && rm /tmp/patch_chromedriver.py
 
 # Install ALSA
 RUN apt-get update && apt-get install -y libasound2 libasound2-plugins alsa alsa-utils alsa-oss
