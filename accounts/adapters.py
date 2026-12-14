@@ -148,21 +148,18 @@ def validate_email_with_usercheck(email: str) -> None:
         raise ValidationError("This email address does not appear to be valid.")
 
 
+def validate_email_externally(email: str) -> None:
+    if settings.CLEANTALK_API_KEY:
+        validate_ip_with_cleantalk(email, get_request_ip())
+
+    if settings.USERCHECK_API_KEY:
+        validate_email_with_usercheck(email)
+
+    if settings.MAILGUN_VALIDATION_API_KEY:
+        validate_email_with_mailgun(email)
+
+
 class StandardAccountAdapter(DefaultAccountAdapter):
-    def clean_email(self, email: str) -> str:
-        email = super().clean_email(email)
-
-        if settings.CLEANTALK_API_KEY:
-            validate_ip_with_cleantalk(email, get_request_ip())
-
-        if settings.USERCHECK_API_KEY:
-            validate_email_with_usercheck(email)
-
-        if settings.MAILGUN_VALIDATION_API_KEY:
-            validate_email_with_mailgun(email)
-
-        return email
-
     def get_email_verification_redirect_url(self, email_address):
         user = email_address.user
         if getattr(user, "invited_by", None):
