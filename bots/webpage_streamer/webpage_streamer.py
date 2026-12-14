@@ -245,6 +245,7 @@ class WebpageStreamer:
         # options.add_argument("--mute-audio")
         options.add_argument("--disable-application-cache")
         options.add_argument("--disable-dev-shm-usage")
+        options.add_argument("--disable-features=LocalNetworkAccessChecks")
         options.add_argument("--enable-blink-features=WebCodecs,WebRTC-InsertableStreams,-AutomationControlled")
         options.add_argument("--remote-debugging-port=9222")
 
