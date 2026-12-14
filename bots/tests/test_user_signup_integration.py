@@ -229,7 +229,7 @@ class UserSignupIntegrationTest(TransactionTestCase):
     BYPASS_MAILGUN_VALIDATION_SUBSTRING=None,
 )
 class SignupMailgunValidationTest(TransactionTestCase):
-    """Tests for the Mailgun email validation performed in StandardAccountAdapter.clean_email"""
+    """Tests for the Mailgun email validation performed by the signup form"""
 
     def setUp(self):
         self.signup_email = f"newuser-{uuid.uuid4().hex}@example.com"
@@ -378,7 +378,7 @@ class GoogleSocialLoginHappyPathTest(TransactionTestCase):
 
         token = SocialToken(token="dummy-token", app=self.social_app, account=social_account)
 
-        sociallogin = SocialLogin(user=user, account=social_account, token=token)
+        sociallogin = SocialLogin(user=user, account=social_account, token=token, provider=self.social_app.get_provider(None))
 
         # Tell Allauth the e-mail is verified and primary
         sociallogin.email_addresses.append(EmailAddress(email=email, verified=True, primary=True))
@@ -417,3 +417,10 @@ class GoogleSocialLoginHappyPathTest(TransactionTestCase):
         home_resp = self.client.get("/")
         self.assertEqual(home_resp.status_code, 302)
         self.assertRedirects(home_resp, reverse("projects:project-dashboard", kwargs={"object_id": db_user.organization.projects.first().object_id}))
+
+    @override_settings(MAILGUN_VALIDATION_API_KEY="test-mailgun-key", BYPASS_MAILGUN_VALIDATION_SUBSTRING=None)
+    @patch("accounts.adapters.requests.post")
+    def test_google_social_login_skips_signup_email_validation(self, mock_post):
+        self.test_google_social_login_success()
+
+        mock_post.assert_not_called()
