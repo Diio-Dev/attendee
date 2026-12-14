@@ -67,6 +67,11 @@ if os.getenv("DISABLE_SIGNUP") and os.getenv("DISABLE_SIGNUP") != "false":
     ACCOUNT_ADAPTER = "accounts.adapters.NoNewUsersAccountAdapter"
 else:
     ACCOUNT_ADAPTER = "accounts.adapters.StandardAccountAdapter"
+ACCOUNT_FORMS = {
+    "signup": "accounts.forms.StandardSignupForm",
+    "add_email": "accounts.forms.StandardAddEmailForm",
+    "reset_password": "accounts.forms.StandardResetPasswordForm",
+}
 ACCOUNT_AUTHENTICATION_METHOD = "email"
 ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_USERNAME_REQUIRED = False
