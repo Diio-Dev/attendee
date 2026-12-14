@@ -5,7 +5,7 @@ import os
 import uuid
 
 import stripe
-from allauth.account.utils import send_email_confirmation
+from allauth.account.models import EmailAddress
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core import signing
@@ -1330,7 +1330,7 @@ class InviteUserView(AdminRequiredMixin, ProjectUrlContextMixin, View):
                         )
 
                 # Send verification email
-                send_email_confirmation(request, user, email=email)
+                EmailAddress.objects.add_email(request, user, email, confirm=True)
 
                 # Return success response
                 return HttpResponse("Invitation sent successfully", status=200)
