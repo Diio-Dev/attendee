@@ -1,0 +1,19 @@
+Dockerfile
+  s_be5dd3a634ccb0::t_cbc25be6431562 99-100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a268469be393b1b18acf77721d6122e4d050c1fd",
+  "prompts": {},
+  "sessions": {
+    "s_be5dd3a634ccb0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ddc72296-b874-4bc1-99ff-01f3b6293225",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Agustin Herrera <agustin.herrera@diio.com>"
+    }
+  }
+}
