@@ -8,7 +8,7 @@ class AutomaticLeaveConfiguration:
     Attributes:
         silence_timeout_seconds: Number of seconds of continuous silence after which the bot should leave
         only_participant_in_meeting_timeout_seconds: Number of seconds to wait before leaving if bot is the only participant (participants with names containing bot_keywords are excluded)
-        wait_for_host_to_start_meeting_timeout_seconds: Number of seconds to wait for the host to start the meeting
+        wait_for_host_to_start_meeting_timeout_seconds: Number of seconds to wait for the host to start the meeting. Once in the meeting, also the number of seconds without audio to wait for someone else to join before leaving
         silence_activate_after_seconds: Number of seconds to wait before activating the silence timeout
         silence_activate_after_participant_count: Activate the silence timeout once this many participants (excluding bots) are in the meeting at the same time. Silence detection activates when either this or silence_activate_after_seconds is met, whichever comes first (disabled by default)
         silence_pending_log_after_seconds: Number of seconds of continuous silence after which the bot creates an auto_leave_silence_pending log entry, ahead of leaving at silence_timeout_seconds (disabled by default)

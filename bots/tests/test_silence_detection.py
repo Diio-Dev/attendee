@@ -67,6 +67,7 @@ class WebBotAdapterSilencePendingLogTest(SimpleTestCase):
         self.adapter.joined_at = 1000
         self.adapter.last_audio_message_processed_time = None
         self.adapter.number_of_participants_currently_in_meeting_excluding_other_bots = MagicMock(return_value=1)
+        self.adapter.nobody_else_ever_joined = MagicMock(return_value=False)
         self.adapter.send_message_callback = MagicMock()
 
     def check_at(self, mock_time, now):

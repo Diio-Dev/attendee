@@ -3398,7 +3398,9 @@ components:
               default: 60
             wait_for_host_to_start_meeting_timeout_seconds:
               type: integer
-              description: Number of seconds to wait for the host to start the meeting
+              description: Number of seconds to wait for the host to start the meeting.
+                Once in the meeting, also the number of seconds without audio to wait
+                for someone else to join before leaving
               default: 600
             waiting_room_timeout_seconds:
               type: integer
