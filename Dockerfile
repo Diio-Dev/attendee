@@ -19,7 +19,6 @@ RUN apt-get update  \
     gdb \
     git \
     gfortran \
-    libopencv-dev \
     libdbus-1-3 \
     libgbm1 \
     libgl1-mesa-glx \
@@ -41,6 +40,7 @@ RUN apt-get update  \
     pkgconf \
     python3-pip \
     tar \
+    tzdata \
     unzip \
     zip \
     vim \
@@ -97,7 +97,7 @@ RUN apt-get update && apt-get install -y libavdevice-dev && pip uninstall -y av 
 
 # Install gstreamer
 RUN apt-get install -y gstreamer1.0-alsa gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libgirepository1.0-dev --fix-missing \
-    && apt-get purge -y imagemagick-6-common libmagickcore-6.q16-6 libmagickcore-6.q16-6-extra libmagickwand-6.q16-6
+    && apt-get purge -y imagemagick-6-common libmagickcore-6.q16-6 libmagickcore-6.q16-6-extra libmagickwand-6.q16-6 libaacs0
 
 # Alias python3 to python
 RUN ln -s /usr/bin/python3 /usr/bin/python
