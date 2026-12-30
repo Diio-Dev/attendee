@@ -1,4 +1,5 @@
 import re
+import time
 from typing import Callable, Iterable
 
 from .automatic_leave_configuration import AutomaticLeaveConfiguration
@@ -18,6 +19,11 @@ def participant_is_another_bot(participant_full_name, participant_is_the_bot, au
 
     # If no patterns match, then the participant is not another bot
     return False
+
+
+def nobody_joined_timeout_exceeded(*, automatic_leave_configuration: AutomaticLeaveConfiguration, joined_at: float, last_audio_at: float | None) -> bool:
+    waiting_since = max(joined_at, last_audio_at or joined_at)
+    return time.time() - waiting_since > automatic_leave_configuration.wait_for_host_to_start_meeting_timeout_seconds
 
 
 def silence_detection_should_activate(*, automatic_leave_configuration: AutomaticLeaveConfiguration, seconds_since_joined: float, get_number_of_participants_currently_in_meeting_excluding_other_bots: Callable[[], int]) -> bool:

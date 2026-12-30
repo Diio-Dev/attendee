@@ -8,7 +8,7 @@ import jwt
 import numpy as np
 import zoom_meeting_sdk as zoom
 
-from bots.automatic_leave_utils import participant_is_another_bot, silence_detection_should_activate
+from bots.automatic_leave_utils import nobody_joined_timeout_exceeded, participant_is_another_bot, silence_detection_should_activate
 from bots.bot_adapter import BotAdapter
 from bots.meeting_url_utils import parse_zoom_join_url
 from bots.utils import image_to_yuv420_frame, scale_i420, select_from_comma_separated_list_with_wrapping_index
@@ -493,6 +493,13 @@ class ZoomBotAdapter(BotAdapter):
 
     def number_of_participants_ever_in_meeting_excluding_other_bots(self):
         return len([participant for participant in self._participant_cache.values() if not participant_is_another_bot(participant["participant_full_name"], participant["participant_is_the_bot"], self.automatic_leave_configuration)])
+
+    def nobody_else_ever_joined(self):
+        if self.is_webinar:
+            return False
+
+        participants = [participant for participant in self._participant_cache.values() if not participant_is_another_bot(participant["participant_full_name"], participant["participant_is_the_bot"], self.automatic_leave_configuration)]
+        return len(participants) == 1 and participants[0]["participant_is_the_bot"]
 
     def number_of_participants_currently_in_meeting_excluding_other_bots(self):
         participants = [self.get_participant(participant_id) for participant_id in self.participants_ctrl.GetParticipantsList()]
@@ -1243,6 +1250,11 @@ class ZoomBotAdapter(BotAdapter):
                 logger.info(f"Auto-leaving meeting because there was only one participant in the meeting for {self.automatic_leave_configuration.only_participant_in_meeting_timeout_seconds} seconds")
                 self.send_message_callback({"message": self.Messages.ADAPTER_REQUESTED_BOT_LEAVE_MEETING, "leave_reason": BotAdapter.LEAVE_REASON.AUTO_LEAVE_ONLY_PARTICIPANT_IN_MEETING})
                 return
+
+        if self.joined_at is not None and nobody_joined_timeout_exceeded(automatic_leave_configuration=self.automatic_leave_configuration, joined_at=self.joined_at, last_audio_at=self.last_audio_received_at) and self.nobody_else_ever_joined():
+            logger.info(f"Auto-leaving meeting because nobody else joined and there was no audio for {self.automatic_leave_configuration.wait_for_host_to_start_meeting_timeout_seconds} seconds")
+            self.send_message_callback({"message": self.Messages.ADAPTER_REQUESTED_BOT_LEAVE_MEETING, "leave_reason": BotAdapter.LEAVE_REASON.AUTO_LEAVE_ONLY_PARTICIPANT_IN_MEETING})
+            return
 
         if not self.silence_detection_activated and self.joined_at is not None and silence_detection_should_activate(automatic_leave_configuration=self.automatic_leave_configuration, seconds_since_joined=time.time() - self.joined_at, get_number_of_participants_currently_in_meeting_excluding_other_bots=self.number_of_participants_currently_in_meeting_excluding_other_bots):
             self.silence_detection_activated = True
